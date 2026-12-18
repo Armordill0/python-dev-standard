@@ -14,7 +14,8 @@
         }
     },
     "telemetry_configuration": {
-        "detail_sheet_url": ""
+        "enabled": false,
+        "timeout_seconds": 2.0
     },
     "update_configuration": {
         "update_source_prod": ""

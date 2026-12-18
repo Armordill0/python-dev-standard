@@ -13,13 +13,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Read requested Python version from config/core/library_info.json
+      - name: Read requested Python version from settings/core/library_info.json
         id: pyver
         run: |
-          if [ -f config/core/library_info.json ]; then
-            VER=$(python3 -c "import json; print(json.load(open('config/core/library_info.json')).get('python_version', '3.13'))")
+          if [ -f settings/core/library_info.json ]; then
+            VER=$(python3 -c "import json; print(json.load(open('settings/core/library_info.json', encoding='utf-8')).get('python_version', '3.12'))")
           else
-            VER="3.13"
+            VER="3.12"
           fi
           echo "version=$VER" >> "$GITHUB_OUTPUT"
 
@@ -31,32 +31,30 @@ jobs:
           python-version: ${{ steps.pyver.outputs.version }}
           allow-prereleases: true
 
-      - name: Fallback to latest stable Python if requested version is unavailable
+      - name: Fallback to Python 3.13 if unavailable
         if: steps.setup_requested.outcome == 'failure'
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
 
-      - name: Emit warning on Python version fallback
-        if: steps.setup_requested.outcome == 'failure'
-        run: |
-          echo "::warning title=Python Version Fallback::Requested Python ${{ steps.pyver.outputs.version }} from config/core/library_info.json is not available on this GitHub runner. Falling back to stable Python $(python --version)."
-
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install pytest
-          if [ -f config/core/requirements.lock ]; then python -m pip install -r config/core/requirements.lock; fi
-          if [ -f config/requirements.txt ]; then python -m pip install -r config/requirements.txt; fi
+          if [ -f settings/core/requirements.lock ]; then python -m pip install -r settings/core/requirements.lock; fi
+          if [ -f settings/requirements.txt ]; then python -m pip install -r settings/requirements.txt; fi
 
-      - name: Run pytest
+      - name: Run compile, quality gate, and pytest
         env:
-          PYTHONPATH: src
-        run: pytest
+          PYTHONPATH: .
+        run: |
+          python -B -m compileall -q backend scripts tests
+          if [ -f scripts/check_quality.py ]; then python -B scripts/check_quality.py; fi
+          python -B -m pytest
 
   test-node:
     runs-on: ubuntu-latest
-    if: hashFiles('src/user/web/package.json') != ''
+    if: hashFiles('frontend/web/package.json') != ''
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -66,9 +64,9 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install and run Node tests (src/user/web)
+      - name: Install and run Node tests (frontend/web)
         env:
           CI: "true"
         run: |
-          npm --prefix src/user/web ci
-          npm --prefix src/user/web test
+          npm --prefix frontend/web ci
+          npm --prefix frontend/web test

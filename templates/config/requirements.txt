@@ -1,6 +1,0 @@
-# ==============================================================================
-# Python Library Requirements (Pinned Versions)
-# Auto-installed into .embeddablepython locally and via pip install in GitHub Actions.
-# Format: package_name==x.y.z
-# ==============================================================================
-pytest==8.3.4

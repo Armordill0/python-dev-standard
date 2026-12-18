@@ -1,27 +1,30 @@
 # Python チーム開発標準テンプレート（VSCode / AI エージェント対応版）
 
-社内の既存 Python プロジェクトや新規プロジェクトへ、**「低トークン・高再現性・エージェント横断」** の開発環境標準を適用するための公開テンプレート＆導入キットです。
+社内の既存 Python プロジェクトや新規プロジェクト（Windows ローカルツール／Cloud Run Web アプリ）へ、**「低トークン・高再現性・エージェント横断・セキュア」** の開発環境標準を適用するための公開テンプレート＆導入キットです。
 
 ## 特徴
+- **4階層アーキテクチャ & PEP 8 小文字 7フォルダ構成**:
+  - ルート直下を `backend/`（`core/`, `app/`）・`data/`・`docs/`（`for_ai/`, `for_developers/`）・`frontend/`（`web/` ほか予約領域）・`scripts/`・`settings/`・`tests/` に統一。
+  - L1（ランタイム/Docker）→ L2（共通基盤）→ L3（Local Windows / Cloud Web）→ L4（個別ツール/アプリ）の責務分離。
 - **ルールの正本一本化（`AGENTS.md`）**：Claude Code / Cline / Kilo Code / Antigravity がすべて同じ `AGENTS.md` を参照する橋渡しファイルを用意。
-- **ルート直下を 4 フォルダに厳守**：`config/`・`Docs/`・`tests/`・`src/` のみをルート直下に置き、Webフロントエンドやデプロイ設定などは `src/user/web/` や `config/deploy/` に格納。
-- **低トークン設計（AI向け資料とテスト一覧）**：
-  - `Docs/for_ai/`（英語）：スクリプトごとのインターフェース仕様書と `project/PROJECT_STATUS.md`（必須8項目）を集約。AIはソースを開く前に仕様書を読む。
-  - `Docs/for_developers/`（日本語）：人間向けの解説やマニュアルを配置。
-  - `tests/README.md`：テストファイル名は `test_<対象>.py` とシンプルに保ち、テスト条件・`smoke`/`full` コマンド・期待結果を一覧表に集約。
-- **依存関係の自動同期（`config/requirements.txt`）**：ライブラリ実体は Git に入れず、バージョン固定（`pkg==x.y.z`）で管理。
+- **低トークン設計（`docs/for_ai/MODULE_INDEX.md` + `tests/README.md`）**：
+  - `docs/for_ai/MODULE_INDEX.md` でファイル責務を先に確認し、全ソース走査（grep）を抑制。
+  - コード内コメント・docstring（`Args / Returns / Raises`）・ログ・`docs/for_ai/**`・`tests/README.md`・コミットは英語（半角 `()` / PEP 8 / 1ファイル 500行以内）、`docs/for_developers/**` とチャット応答は日本語。
+- **自動品質ゲート（`scripts/check_quality.py`） & ヘッドレス CI**：
+  - 500行上限、i18n JSON キー整合、シークレット混入、`/.dockerignore` / `/.gitignore` アンカー、旧大文字パス、および `MODULE_INDEX.md` 同期を自動検証。
+- **フォルダ丸ごとダウンロード不可の環境に対応**：[`COMPANY_PYTHON_ENV_GUIDE.md`](./COMPANY_PYTHON_ENV_GUIDE.md) 1ファイルに全ルール・全ひな型・共通スクリプト（`core_env.py`, `check_quality.py`）の全文を収録。
 
 ## 含まれるファイル
-- **[COMPANY_PYTHON_ENV_GUIDE.md](./COMPANY_PYTHON_ENV_GUIDE.md)**：**1ファイル完結版**。最新の統一構成（`Scripts/`, `Tests/`, `Data/`, `Settings/`, `Docs/`）・条件付き目次型 `AGENTS.md`・メモリ効率/信頼性・結合テスト基準・ヘッドレスCIをすべて1枚に凝縮した導入ガイド。
-- **[PROMPT_FOR_COMPANY_AI.md](./PROMPT_FOR_COMPANY_AI.md)**：VSCode の AI 拡張（Kilo Code / Claude Code / Cline）のチャット欄にそのまま貼り付けて既存環境を自動整備するプロンプト。
-- **[templates/](./templates/)**：そのままプロジェクトへコピーして使える各種ひな型ファイル一式。
-  - `AGENTS.md`（Python 環境標準ルール）
-  - `CLAUDE.md` / `.clinerules` / `.kilocode/rules/guidelines.md`（各AI拡張の橋渡し）
-  - `config/requirements.txt` / `config/app_setting.sample.json`
-  - `Docs/README.md` / `Docs/for_ai/README.md` / `Docs/for_ai/project/PROJECT_STATUS.md`
-  - `tests/README.md`
-  - `.gitignore`
+- **[COMPANY_PYTHON_ENV_GUIDE.md](./COMPANY_PYTHON_ENV_GUIDE.md)**：**1ファイル完結版（テキスト全文収録）**。4階層設計、PEP 8 小文字7フォルダ構成（レガシー構成からの変換表付き）、会社ルール調整結果、全設定・ルールひな型、Cloud Web 防御/iOS WebKit 設計、`core_env.py` / `check_quality.py` 全文を1枚に凝縮。
+- **[PROMPT_FOR_COMPANY_AI.md](./PROMPT_FOR_COMPANY_AI.md)**：VSCode の AI 拡張（Kilo Code / Claude Code / Cline / Antigravity）のチャット欄にそのまま貼り付けて既存環境を整備するプロンプト。
+- **[templates/](./templates/)**：新規プロジェクトへそのままコピーして使えるひな型一式。
+  - `AGENTS.md` / `CLAUDE.md` / `.clinerules` / `.kilocode/rules/guidelines.md`
+  - `backend/core/core_env.py` / `scripts/check_quality.py`
+  - `docs/README.md` / `docs/for_ai/{README.md,MODULE_INDEX.md,rules/coding_rules.md,project/PROJECT_STATUS.md}`
+  - `settings/{requirements.txt,app_setting.sample.json}` / `tests/README.md`
+  - `.github/workflows/test.yml` / `.gitignore` / `.gitattributes` / `pytest.ini`
 
-## クイックスタート
-1. [PROMPT_FOR_COMPANY_AI.md](./PROMPT_FOR_COMPANY_AI.md) のプロンプトをコピーし、対象プロジェクトを開いた状態で AI チャット欄に貼り付けて実行する。
-2. 新規プロジェクトの場合は `templates/` 配下のファイルをプロジェクトルートへコピーして使い始める。
+## クイックスタート（会社環境など ZIP / git clone 不可の場合）
+1. GitHub 上で **[PROMPT_FOR_COMPANY_AI.md](./PROMPT_FOR_COMPANY_AI.md)** と **[COMPANY_PYTHON_ENV_GUIDE.md](./COMPANY_PYTHON_ENV_GUIDE.md)** を開く（または Raw 表示でテキストコピーする）。
+2. 対象プロジェクトを開いた VSCode の AI チャット欄へ `PROMPT_FOR_COMPANY_AI.md` の内容（必要に応じて `COMPANY_PYTHON_ENV_GUIDE.md` 全文）を貼り付けて実行する。
+3. 既存リポジトリのフォルダ名（`Scripts/`, `Docs/` 等）をすぐ変更できない場合は、そのまま維持したうえで中身（`AGENTS.md` / 橋渡し / 英語 PEP 8 規約 / `MODULE_INDEX.md` / 品質ゲート / CI）だけを安全に適用する運用も選択可能。

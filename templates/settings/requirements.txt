@@ -1,0 +1,2 @@
+# Pinned Python dependencies (installed via pip install -r settings/requirements.txt)
+pytest==8.3.4
