@@ -1,25 +1,33 @@
-# Embedded Python runtime
+# Runtime & virtual environments
 .embeddablepython/
+.venv/
+venv/
 
-# Runtime output & secrets
-data/
-!data/.gitkeep
-!data/log/.gitkeep
-!data/temp/.gitkeep
-!data/save/.gitkeep
-config/app_setting.json
-!config/app_setting.sample.json
-config/secrets.toml
-secrets.toml
+# Anchored runtime data & secrets (keep backend/data/ safe)
+/data/
+!/data/.gitkeep
+!/data/log/.gitkeep
+!/data/save/.gitkeep
+!/data/temp/.gitkeep
+/.env
+/.env.*
+!/.env.example
+/settings/app_setting.json
+!/settings/app_setting.sample.json
+*.db
+*.db-shm
+*.db-wal
+*.session_secret
 *.pem
 *.key
 
-# Caches & temporary folders
-.agents/
-temp-*.html
+# Caches, build outputs, & logs
 __pycache__/
 *.py[cod]
 .pytest_cache/
 node_modules/
 dist/
+build/
+.agents/
+temp-*.html
 *.log

@@ -1,7 +1,7 @@
 # Project Status
 
 ## 1. What We Want to Do
-- Summary of the desired tool and motivation.
+- Summary of the desired tool/web app and motivation.
 
 ## 2. Current State Analysis
 - Existing workflow, bottlenecks, and pain points.
@@ -24,11 +24,11 @@
 ## 6. Schedule
 | Milestone | Target Date | Deliverable |
 | :--- | :---: | :--- |
-| M1: Initial Skeleton | YYYY-MM-DD | Base layout & smoke tests |
+| M1: Initial Skeleton | YYYY-MM-DD | Base layout, quality gate, and smoke tests |
 
 ## 7. Current Progress
 - [x] Initial template setup
 - [ ] Feature implementation
 
 ## 8. Next Actions
-1. Define domain modules under `src/user/` and their specs under `Docs/for_ai/user/`.
+1. Define domain modules under `backend/app/`, update `docs/for_ai/MODULE_INDEX.md`, and add tests under `tests/`.
